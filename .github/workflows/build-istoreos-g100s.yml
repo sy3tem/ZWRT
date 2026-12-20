@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 350
     env:
       PYTHONDONTWRITEBYTECODE: '1'
-      EXPECTED_DER_SHA256: 56b9ce0342b6c975d5223b160d7a9ec4b76953600908d3a165b1a2b680f12f2c
+      EXPECTED_DER_SHA256: b1e455d4ad5d2d916d537d5d43318938f8bd557f9fd5237439a1ec14a76ecdb7
       RELEASE_TAG: ${{ inputs.release_tag }}
       PUBLISH_KMODS: ${{ inputs.publish_kmods }}
     defaults:
