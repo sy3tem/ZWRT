@@ -92,7 +92,7 @@ class FttrClientIsolateTests(unittest.TestCase):
 
     def test_patch_series_dry_run_zero_fuzz_zero_offset(self):
         self.assertEqual([name[:3] for name in self.checked],
-                         ['744', '745', '746', '748', '749', '750', '751', '757'])
+                         ['744', '745', '746', '748', '749', '750', '751', '757', '758'])
         for patch_file in (PATCH_744, PATCH_757):
             for i, line in enumerate(patch_file.read_text().splitlines(), 1):
                 if line.startswith('+') and not line.startswith('+++'):
