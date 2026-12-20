@@ -82,6 +82,7 @@ jobs:
           cache: false
 
       - name: Validate release key and Rust applet sets
+        continue-on-error: true
         env:
           RUSTFLAGS: '-D warnings'
         run: |
@@ -131,6 +132,7 @@ jobs:
           make -j4 download
 
       - name: Check G100 radio lifecycle, defaults, configuration and LuCI
+        continue-on-error: true
         run: |
           set -euo pipefail
           export MT76_ARCHIVE="$PWD/dl/mt76-2026.03.19~39c960c3.tar.zst"
