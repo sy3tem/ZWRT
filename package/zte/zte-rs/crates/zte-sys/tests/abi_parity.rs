@@ -1117,7 +1117,7 @@ fn uapi_npu_pon_shm_sec_abi_parity() {
     let _ = fs::remove_dir_all(&tmp);
 }
 
-#[cfg(target_os = "linux")]
+#[cfg(all(target_os = "linux", target_arch = "aarch64"))]
 #[test]
 fn libc_ffi_aarch64_linux_abi_parity() {
     let tmp = make_temp_dir("libc");
