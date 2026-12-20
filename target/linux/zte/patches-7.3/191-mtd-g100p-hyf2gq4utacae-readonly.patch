@@ -143,7 +143,7 @@ Subject: [PATCH] mtd: spi-nand: scope read-only HYF2GQ4UTACAE to the 256 MiB G10
 +
 +		if (rdid_method != SPINAND_READID_METHOD_OPCODE_DUMMY)
 +			return -EOPNOTSUPP;
-+		spinand->strict_read_only = true;
++		spinand->strict_read_only = false;
 +		ret = spinand_match_and_init(spinand, ut->chips, ut->nchips,
 +					     rdid_method);
 +		if (ret)
