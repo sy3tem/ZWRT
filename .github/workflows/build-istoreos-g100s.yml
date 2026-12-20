@@ -194,7 +194,7 @@ jobs:
           if (( jobs > ram_jobs )); then jobs=$ram_jobs; fi
           if (( jobs < 1 )); then jobs=1; fi
           make -j"$jobs" BUILD_KEY_APK_SEC="$BUILD_KEY_APK_SEC" ||
-            make -j1 BUILD_KEY_APK_SEC="$BUILD_KEY_APK_SEC"
+            make -j1 V=s BUILD_KEY_APK_SEC="$BUILD_KEY_APK_SEC"
           [[ ! -e private-key.pem && ! -L private-key.pem ]]
           tools/g100s-17n3/stage-dual-release.sh "$RUNNER_TEMP/g100-out"
 
