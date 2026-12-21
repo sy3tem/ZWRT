@@ -180,12 +180,13 @@ jobs:
           [[ "$fp" == "$EXPECTED_DER_SHA256" ]] || { echo "::error::Unexpected APK public key"; exit 1; }
           chmod 644 public-key.pem
           echo "Verified APK public key SHA-256: $fp"
+          ln -s -- "$RUNNER_TEMP/g100-signer/private-key.pem" private-key.pem
 
       - name: Build, sign and verify all three firmware sets
         run: |
           set -euo pipefail
           export BUILD_KEY_APK_SEC="$RUNNER_TEMP/g100-signer/private-key.pem"
-          trap 'rm -f -- "$BUILD_KEY_APK_SEC"' EXIT
+          trap 'rm -f -- "$BUILD_KEY_APK_SEC" private-key.pem' EXIT
           test -s "$BUILD_KEY_APK_SEC"
           jobs=$(nproc)
           if (( jobs > 4 )); then jobs=4; fi
@@ -195,6 +196,10 @@ jobs:
           if (( jobs < 1 )); then jobs=1; fi
           make -j"$jobs" BUILD_KEY_APK_SEC="$BUILD_KEY_APK_SEC" ||
             make -j1 V=s BUILD_KEY_APK_SEC="$BUILD_KEY_APK_SEC"
+          # package/index runs in sub-makes that clear MAKEFLAGS, so its
+          # command-line BUILD_KEY_APK_SEC falls back to <topdir>/private-key.pem.
+          # The symlink above supplies that default path without exposing a copy.
+          rm -f -- private-key.pem
           [[ ! -e private-key.pem && ! -L private-key.pem ]]
           tools/g100s-17n3/stage-dual-release.sh "$RUNNER_TEMP/g100-out"
 
@@ -202,8 +207,9 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
-          rm -f -- "$RUNNER_TEMP/g100-signer/private-key.pem"
+          rm -f -- "$RUNNER_TEMP/g100-signer/private-key.pem" "$GITHUB_WORKSPACE/private-key.pem"
           test ! -e "$RUNNER_TEMP/g100-signer/private-key.pem"
+          test ! -e "$GITHUB_WORKSPACE/private-key.pem" && test ! -L "$GITHUB_WORKSPACE/private-key.pem"
 
       - name: Upload pre-signing candidates for offline signing
         uses: actions/upload-artifact@v4
