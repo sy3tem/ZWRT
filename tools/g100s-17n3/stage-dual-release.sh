@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: GPL-2.0-only
 # Run after a single signed multi-profile build. This script never publishes.
-# A different public fingerprint can be supplied only for a local test build.
+# A different public fingerprint can be supplied by the workflow EXPECTED_DER_SHA256 env (fork test key).
 set -euo pipefail
 export LC_ALL=C
 die() { echo "ERROR: $*" >&2; exit 1; }
 (( $# == 1 || $# == 2 )) || die "Usage: $0 NEW_OUTPUT_ROOT [LOCAL_TEST_DER_SHA256]"
-official=56b9ce0342b6c975d5223b160d7a9ec4b76953600908d3a165b1a2b680f12f2c
+official=${EXPECTED_DER_SHA256:-56b9ce0342b6c975d5223b160d7a9ec4b76953600908d3a165b1a2b680f12f2c}
 expected=$official
 if (( $# == 2 )); then
     [[ -z "${GITHUB_ACTIONS:-}" && -z "${CI:-}" ]] || die "No key override in CI"
