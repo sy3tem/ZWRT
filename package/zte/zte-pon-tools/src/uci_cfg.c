@@ -2842,9 +2842,11 @@ int zte_load_uci_cfg(const char *pon_cfg_path, const char *legacy_zte_cfg_path,
 	}
 
 	/*
-	 * Only provide hardware identity defaults (SN / hw_ver / model) when UCI
-	 * leaves them empty. Never backfill factory RegID/LOID/LOID password and
-	 * never overwrite user-configured LuCI/UCI fields.
+	 * Only fill identity fields when UCI leaves them empty; never overwrite
+	 * user-configured LuCI/UCI values. The factory parameter-tag LOID and
+	 * password are used as a runtime fallback so a factory reset does not
+	 * leave the OLT reading an empty CTC_LOIDAuth attribute. Factory RegID
+	 * is still never backfilled.
 	 */
 	sn_from_uci = out->sn[0] != '\0';
 	if (fac && fac->valid) {
@@ -2852,6 +2854,12 @@ int zte_load_uci_cfg(const char *pon_cfg_path, const char *legacy_zte_cfg_path,
 			snprintf(out->sn, sizeof(out->sn), "%.19s", fac->sn);
 		if (!out->hw_ver[0] && fac->hw_ver[0])
 			snprintf(out->hw_ver, sizeof(out->hw_ver), "%.14s", fac->hw_ver);
+		if (!out->loid[0] && fac->loid[0])
+			snprintf(out->loid, sizeof(out->loid), "%.*s",
+				 (int)(sizeof(out->loid) - 1U), fac->loid);
+		if (!out->loid_passwd[0] && fac->loid_passwd[0])
+			snprintf(out->loid_passwd, sizeof(out->loid_passwd), "%.*s",
+				 (int)(sizeof(out->loid_passwd) - 1U), fac->loid_passwd);
 	}
 	if (!out->hw_ver[0])
 		snprintf(out->hw_ver, sizeof(out->hw_ver), "V1.1");

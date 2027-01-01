@@ -520,11 +520,65 @@ static void test_gn28l96_flat_apd_lut_fallback(void)
 	(void)rmdir(root);
 }
 
+static void write_loid_uci(const char *path, const char *loid, const char *pw)
+{
+	FILE *fp = fopen(path, "w");
+
+	assert(fp != NULL);
+	fprintf(fp, "config pon 'main'\n");
+	fprintf(fp, "\toption enabled '1'\n");
+	fprintf(fp, "\toption mode 'xgpon'\n");
+	fprintf(fp, "\toption loid '%s'\n", loid);
+	fprintf(fp, "\toption loid_password '%s'\n", pw);
+	assert(fclose(fp) == 0);
+}
+
+static void test_factory_loid_fallback(void)
+{
+	char dir[] = "/tmp/g100p-loid-XXXXXX";
+	char path[256];
+	char *d = mkdtemp(dir);
+	struct zte_factory_info fac;
+	struct zte_uci_cfg cfg;
+
+	assert(d != NULL);
+	snprintf(path, sizeof(path), "%s/pon", d);
+	memset(&fac, 0, sizeof(fac));
+	fac.valid = true;
+	snprintf(fac.sn, sizeof(fac.sn), "ZTEGTEST1234");
+	snprintf(fac.loid, sizeof(fac.loid), "FACTORYLOID");
+	snprintf(fac.loid_passwd, sizeof(fac.loid_passwd), "FACTORYPW");
+
+	/* Empty UCI LOID: the factory parameter tag is the runtime value. */
+	write_loid_uci(path, "", "");
+	assert(zte_load_uci_cfg(path, "/nonexistent/zte-pon", &fac, &cfg) == 0);
+	assert(strcmp(cfg.loid, "FACTORYLOID") == 0);
+	assert(strcmp(cfg.loid_passwd, "FACTORYPW") == 0);
+
+	/* A configured UCI LOID/password always wins. */
+	write_loid_uci(path, "UCILOID", "UCIPW");
+	assert(zte_load_uci_cfg(path, "/nonexistent/zte-pon", &fac, &cfg) == 0);
+	assert(strcmp(cfg.loid, "UCILOID") == 0);
+	assert(strcmp(cfg.loid_passwd, "UCIPW") == 0);
+
+	/* No factory LOID and no UCI LOID stays empty. */
+	fac.loid[0] = '\0';
+	fac.loid_passwd[0] = '\0';
+	write_loid_uci(path, "", "");
+	assert(zte_load_uci_cfg(path, "/nonexistent/zte-pon", &fac, &cfg) == 0);
+	assert(cfg.loid[0] == '\0');
+	assert(cfg.loid_passwd[0] == '\0');
+
+	(void)unlink(path);
+	(void)rmdir(d);
+}
+
 int main(void)
 {
 	test_bug_g100_pon_01_paramtag();
 	test_bug_g100_pon_02_gn28l96_eeprom();
 	test_gn28l96_flat_apd_lut_fallback();
+	test_factory_loid_fallback();
 	printf("test_g100_pon: ALL PASS\n");
 	return 0;
 }
